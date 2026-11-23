@@ -9,6 +9,7 @@ import { METRICS } from '@/components/charts/EquityMatrix';
 import { mapStabilityClass } from '@/utils/stability';
 import { MapVisualOverlays, MapEffectsToggle } from './MapVisualEffects';
 import { useUIStore } from '@/store/useUIStore';
+import { startRouteCentreWave } from '@/utils/centreWave';
 
 mapboxgl.accessToken = 'pk.eyJ1Ijoic2VsZG9tc21pdGgiLCJhIjoiY21wNGoya2o5MDNvbTJ1cHFjcmI4djRudCJ9' + '.55Khr0Cuwie_8YBv_QPfsA';
 
@@ -237,6 +238,8 @@ const MapInner = ({ systemPopServed, routes }: MapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const routesAdded = useRef(false);
+  const initialRoutesRef = useRef<RoutePoint[] | null>(null);
+  const cancelWaveRef = useRef<(() => void) | null>(null);
   const setSelectedRoute = useRouteStore((s) => s.setSelectedRoute);
   const selectedRoute = useRouteStore((s) => s.selectedRoute);
   const selectedGrade = useRouteStore((s) => s.selectedGrade);
@@ -312,6 +315,8 @@ const MapInner = ({ systemPopServed, routes }: MapProps) => {
     });
 
     return () => {
+      cancelWaveRef.current?.();
+      cancelWaveRef.current = null;
       if (map.current) {
         map.current.remove();
         map.current = null;
@@ -454,10 +459,26 @@ const MapInner = ({ systemPopServed, routes }: MapProps) => {
         },
       });
 
+      const fullRouteCollection: GeoJSON.FeatureCollection = {
+        type: 'FeatureCollection',
+        features,
+      };
+
       map.current!.addSource('routes', {
         type: 'geojson',
-        data: { type: 'FeatureCollection', features },
+        data: { type: 'FeatureCollection', features: [] },
       });
+
+      const routesSource = map.current!.getSource('routes') as mapboxgl.GeoJSONSource | undefined;
+      if (routesSource) {
+        initialRoutesRef.current = routes;
+        cancelWaveRef.current?.();
+        cancelWaveRef.current = startRouteCentreWave(
+          routesSource,
+          fullRouteCollection,
+          [-113.4938, 53.5461]
+        );
+      }
 
       // Base route lines
       map.current!.addLayer({
@@ -743,6 +764,7 @@ const MapInner = ({ systemPopServed, routes }: MapProps) => {
   // updates the GeoJSON source data, not the layers or event handlers.
   useEffect(() => {
     if (!map.current || !routesAdded.current || !routes.length) return;
+    if (routes === initialRoutesRef.current) return;
 
     try {
       const source = map.current.getSource('routes') as mapboxgl.GeoJSONSource;
@@ -767,6 +789,8 @@ const MapInner = ({ systemPopServed, routes }: MapProps) => {
           },
         }));
 
+      cancelWaveRef.current?.();
+      cancelWaveRef.current = null;
       source.setData({ type: 'FeatureCollection', features });
     } catch (e) {
       // Source might not exist yet during initial load

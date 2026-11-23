@@ -7,6 +7,7 @@ import { BusStopRecord } from '@/components/widgets/BusStopDirectory';
 import { useRouteStore } from '@/store/routeStore';
 import { MapVisualOverlays, MapEffectsToggle } from './MapVisualEffects';
 import { useUIStore } from '@/store/useUIStore';
+import { startStopCentreWave } from '@/utils/centreWave';
 
 mapboxgl.accessToken =
   'pk.eyJ1Ijoic2VsZG9tc21pdGgiLCJhIjoiY21wNGoya2o5MDNvbTJ1cHFjcmI4djRudCJ9' +
@@ -80,6 +81,9 @@ export const BusStopMap: React.FC<BusStopMapProps> = ({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
   const isLoadedRef = useRef<boolean>(false);
+  const hasPlayedWaveRef = useRef<boolean>(false);
+  const lastStopsKeyRef = useRef<string>('');
+  const cancelWaveRef = useRef<(() => void) | null>(null);
   const heatmapPalette = useRouteStore((s) => s.heatmapPalette);
   const dioramaContrast = useUIStore((s) => s.dioramaContrast);
 
@@ -132,6 +136,12 @@ export const BusStopMap: React.FC<BusStopMapProps> = ({
     const source = map.getSource('bus-stops') as mapboxgl.GeoJSONSource;
     if (!source || currentStops.length === 0) return;
 
+    const stopsKey = `${currentStops.length}:${currentMode}:${currentGrades.join(',')}:${currentColorMode}:${currentStabilityClasses.join(',')}`;
+    if (hasPlayedWaveRef.current && stopsKey === lastStopsKeyRef.current) {
+      return;
+    }
+    lastStopsKeyRef.current = stopsKey;
+
     // Filter stops by selectedGrades OR selectedStabilityClasses based on currentColorMode
     const filteredStops = currentStops.filter((s: any) => {
       if (currentColorMode === 'stability') {
@@ -172,10 +182,25 @@ export const BusStopMap: React.FC<BusStopMapProps> = ({
       };
     });
 
-    source.setData({
+    const fullCollection: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
       features,
-    });
+    };
+
+    if (!hasPlayedWaveRef.current && features.length > 0) {
+      hasPlayedWaveRef.current = true;
+      cancelWaveRef.current?.();
+      cancelWaveRef.current = startStopCentreWave(
+        source,
+        fullCollection,
+        [-113.4938, 53.5444]
+      );
+      return;
+    }
+
+    cancelWaveRef.current?.();
+    cancelWaveRef.current = null;
+    source.setData(fullCollection);
   };
 
   // Helper to update DA heatmap fill colors (supporting full-map base layer and selected stop 400m isolation)
@@ -704,6 +729,8 @@ export const BusStopMap: React.FC<BusStopMapProps> = ({
     });
 
     return () => {
+      cancelWaveRef.current?.();
+      cancelWaveRef.current = null;
       map.remove();
     };
   }, []);

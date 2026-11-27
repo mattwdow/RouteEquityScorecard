@@ -120,9 +120,9 @@
   - [ ] Task 3: Cross-reference first/last trip span gaps against high-vulnerability CIMD corridors and equity grades to identify shift-worker and off-hours transit deserts.
   - [ ] Task 4: Export structured analysis artifacts and plan optional dashboard/directory integration for service span exploration.
 - [ ] Phase 44: Boardings Data Integration:
-  - [ ] Task 1: Audit and ingest ETS ridership/boardings datasets (route-level and/or stop-level, time-of-day, and day-type breakdowns) and reconcile route/stop IDs with the active GTFS feed.
-  - [ ] Task 2: Join boardings metrics with route equity scores (`golden_route_record.json`) and bus stop vulnerability records (`bus_stop_vulnerability.json`).
-  - [ ] Task 3: Analyze ridership vs. equity alignment (high-need/high-boardings corridors, underserved demand, and boardings-per-service-hour disparities).
+  - [x] Task 1: Audit and ingest ETS ridership/boardings datasets (route-level and/or stop-level, time-of-day, and day-type breakdowns) and reconcile route/stop IDs with the active GTFS feed.
+  - [x] Task 2: Join boardings metrics with route equity scores (`golden_route_record.json`) and bus stop vulnerability records (`bus_stop_vulnerability.json`).
+  - [x] Task 3: Analyze ridership vs. equity alignment (high-need/high-boardings corridors, underserved demand, and boardings-per-service-hour disparities).
   - [ ] Task 4: Surface boardings metrics and filters in the Route Equity Scorecard and Bus Stop Equity Dashboard UI.
 - [ ] Phase 45: Service Standard Policy Viability & Equity Variance Testing:
   - [x] Task 1: Transcribe and document the proposed Service Productivity, Crowding, and Utilization Thresholds policy in `docs/service_standard_policy_thresholds.md`.

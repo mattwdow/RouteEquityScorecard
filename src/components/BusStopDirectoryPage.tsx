@@ -17,6 +17,7 @@ import {
 import { BusStopRecord } from '@/components/widgets/BusStopDirectory';
 import { BusStopGrade, GRADE_CONFIG } from '@/components/widgets/BusStopGradeLegend';
 import { GlobalNavMenu, PageView } from '@/components/widgets/GlobalNavMenu';
+import { AppHeader } from '@/components/widgets/AppHeader';
 import { checkIsRegional } from '@/utils/regional';
 import { useRouteStore } from '@/store/routeStore';
 
@@ -290,34 +291,27 @@ export const BusStopDirectoryPage: React.FC<BusStopDirectoryPageProps> = ({
         activeItemIndex={6}
       />
 
-      {/* Header Bar */}
-      <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shadow-xs z-30 flex-shrink-0">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => onNavigate?.('bus-stop-analysis')}
-            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all flex items-center gap-1.5 font-bold text-xs"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to Map
-          </button>
-
-          <div className="h-4 w-[1px] bg-slate-200" />
-
-          <h1 className="text-sm font-black tracking-tight text-slate-900 uppercase flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#1e3a8a]" /> ETS BUS STOP DIRECTORY
-          </h1>
-
-          <button
-            onClick={() => setIsNavMenuOpen(!isNavMenuOpen)}
-            className="px-3 py-1.5 text-[10px] font-bold text-[#1e3a8a] bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-all uppercase tracking-wider shadow-xs flex items-center gap-1.5"
-          >
-            <Menu className="w-3.5 h-3.5" />
-            <span>MENU</span>
-            <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isNavMenuOpen ? 'rotate-180' : ''}`} />
-          </button>
-        </div>
+      {/* Standardized Header Bar */}
+      <div className="h-14 bg-white border-b border-slate-200 flex items-center justify-between shadow-xs z-30 flex-shrink-0">
+        <AppHeader
+          track="bus-stop"
+          title="ETS Bus Stop Directory"
+          isMenuOpen={isNavMenuOpen}
+          onToggleMenu={() => setIsNavMenuOpen(!isNavMenuOpen)}
+          onGoHome={() => onNavigate?.('landing')}
+          className="border-b-0 bg-transparent h-14"
+          rightSlot={
+            <button
+              onClick={() => onNavigate?.('bus-stop-analysis')}
+              className="px-3 py-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Map View
+            </button>
+          }
+        />
 
         {/* CIMD Criteria Weight Controls */}
-        <div className="hidden lg:flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1 shadow-2xs">
+        <div className="hidden lg:flex mr-5 shrink-0 items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1 shadow-2xs">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider px-2">
             Criteria Weights ({(100 / (activeDimensions.length || 4)).toFixed(0)}% each):
           </span>
@@ -345,7 +339,7 @@ export const BusStopDirectoryPage: React.FC<BusStopDirectoryPageProps> = ({
             );
           })}
         </div>
-      </header>
+      </div>
 
       {/* Main Page Content */}
       <div className="flex-1 flex flex-col p-6 overflow-hidden w-full space-y-4">

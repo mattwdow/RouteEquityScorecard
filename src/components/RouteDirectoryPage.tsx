@@ -19,6 +19,7 @@ import { useRouteStore } from '@/store/routeStore';
 import { useReactiveScoring } from '@/hooks/useReactiveScoring';
 import { mapStabilityClass } from '@/utils/stability';
 import { GlobalNavMenu, PageView, MENU_ITEMS } from '@/components/widgets/GlobalNavMenu';
+import { AppHeader } from '@/components/widgets/AppHeader';
 import { RouteWithDAs, DaInfo } from '@/components/charts/EquityMatrix';
 
 interface RouteDirectoryPageProps {
@@ -520,34 +521,34 @@ export const RouteDirectoryPage: React.FC<RouteDirectoryPageProps> = ({ onNaviga
         activeItemIndex={3}
       />
 
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm z-10">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => onNavigate?.('dashboard')}
-            className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
-            title="Return to Dashboard Map"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Map View</span>
-          </button>
-          <div className="h-6 w-px bg-slate-200" />
-          <div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight uppercase flex items-center gap-2">
-              ETS Route Equity Scorecard Directory
-            </h1>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              {directoryFeedMode === 'compare'
-                ? 'Live Dual-Feed Comparison: Summer 2026 Baseline (Geometry-Fixed) vs. October 2026 GTFS'
-                : directoryFeedMode === 'oct2026'
-                ? 'Viewing October 2026 ETS GTFS Release (129 Municipal, 52 Regional Routes)'
-                : 'Viewing Summer 2026 Baseline (Geometry-Fixed — 128 Municipal, 42 Regional Routes)'}
-            </p>
-          </div>
-        </div>
-
-        {/* Dual-Feed & Delta Mode Switcher */}
-        <div className="flex items-center gap-2">
+      {/* Standardized Header */}
+      <div className="bg-white border-b border-slate-200 shadow-sm z-10">
+        <AppHeader
+          track="route"
+          title="ETS Route Equity Directory"
+          subtitle={
+            directoryFeedMode === 'compare'
+              ? 'Live Dual-Feed Comparison: Summer 2026 Baseline vs. October 2026 GTFS'
+              : directoryFeedMode === 'oct2026'
+              ? 'October 2026 ETS GTFS Release (129 Municipal, 52 Regional Routes)'
+              : 'Summer 2026 Baseline (128 Municipal, 42 Regional Routes)'
+          }
+          isMenuOpen={isNavMenuOpen}
+          onToggleMenu={() => setIsNavMenuOpen(!isNavMenuOpen)}
+          onGoHome={() => onNavigate?.('landing')}
+          className="border-b-0"
+          rightSlot={
+            <button
+              onClick={() => onNavigate?.('dashboard')}
+              className="px-3 py-1.5 hover:bg-slate-100 rounded-lg text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+              title="Return to Dashboard Map"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Map View</span>
+            </button>
+          }
+        />
+        <div className="px-4 sm:px-6 pb-2.5 flex flex-wrap items-center justify-end gap-2">
           <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-2xs">
             {(
               [
@@ -613,7 +614,7 @@ export const RouteDirectoryPage: React.FC<RouteDirectoryPageProps> = ({ onNaviga
             <Menu className="w-5 h-5" />
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Collapsible Live Policy Weights & CIMD Dimension Bar (recomputes both feeds and their deltas live) */}
       {showWeightControls && (

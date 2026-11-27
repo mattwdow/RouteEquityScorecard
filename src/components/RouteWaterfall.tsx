@@ -3,11 +3,36 @@
 import React, { useEffect, useRef } from 'react';
 import { EDMONTON_CORE_ROUTES, EDMONTON_INTERCHANGES, PathNode, CoreTransitRoute } from '@/data/edmontonCoreRoutes';
 
+export type TrackStyleMode =
+  | 'original'
+  | 'offset-shadow'
+  | 'inked-stations'
+  | 'pill-vehicles'
+  | 'print-inks'
+  | 'drafting-grid'
+  | 'all-five';
+
+export type VehicleLabelMode = 'none' | 'medallion' | 'pill' | 'callout' | 'hover-expand';
+
 interface RouteWaterfallProps {
   opacity?: number;
   interactive?: boolean;
   showStations?: boolean;
+  trackStyle?: TrackStyleMode;
+  vehicleLabelMode?: VehicleLabelMode;
+  speedMultiplier?: number;
 }
+
+const PRINT_INK_PALETTE = [
+  '#10B981', // Grade A Mint Emerald
+  '#3B82F6', // Grade B Sky Blue
+  '#F59E0B', // Grade C Warm Amber
+  '#F97316', // Grade D Tangerine Orange
+  '#EF4444', // Grade E Coral Red
+  '#14B8A6', // Teal Catchment
+  '#64748B', // Regional Slate
+  '#10B981', // Grade A Mint Emerald
+];
 
 interface Point {
   x: number;
@@ -18,8 +43,17 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
   opacity = 0.35,
   interactive = true,
   showStations = false,
+  trackStyle = 'original',
+  vehicleLabelMode = 'none',
+  speedMultiplier = 1,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const styleRef = useRef<TrackStyleMode>(trackStyle);
+  styleRef.current = trackStyle;
+  const labelModeRef = useRef<VehicleLabelMode>(vehicleLabelMode);
+  labelModeRef.current = vehicleLabelMode;
+  const speedRef = useRef<number>(speedMultiplier);
+  speedRef.current = speedMultiplier;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -144,6 +178,37 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      const st = styleRef.current;
+      const useGrid = st === 'drafting-grid' || st === 'all-five';
+      const useOffset = st === 'offset-shadow' || st === 'all-five';
+      const useInkedStations = st === 'inked-stations' || st === 'all-five';
+      const usePillTrains = st === 'pill-vehicles' || st === 'all-five';
+      const usePrintInks = st === 'print-inks' || st === 'offset-shadow' || st === 'all-five';
+      const dpr = window.devicePixelRatio || 1;
+
+      const getRouteColor = (line: CoreTransitRoute, idx: number) =>
+        usePrintInks ? PRINT_INK_PALETTE[idx % PRINT_INK_PALETTE.length] : line.color;
+
+      // 0. Optional Drafting-Grid Backdrop (Style 5)
+      if (useGrid) {
+        const step = 48 * dpr;
+        ctx.save();
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1 * dpr;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+        }
+        for (let y = 0; y <= h; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Check distance to cursor to locate hovered route
       if (mousePos) {
         let minRouteDistance = Infinity;
@@ -170,7 +235,7 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
       lines.forEach(line => {
         line.trains.forEach(train => {
           if (train.active) {
-            train.progress += train.speed;
+            train.progress += train.speed * speedRef.current;
             if (train.progress > 1) {
               train.progress = 0;
               train.active = false;
@@ -241,32 +306,77 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
       }
 
       // 1. Draw background track paths following true Edmonton road/track geography
-      lines.forEach(line => {
+      lines.forEach((line, lineIdx) => {
         const isHovered = hoveredLineColor === line.color;
+        const routeColor = getRouteColor(line, lineIdx);
+        const lw = isHovered ? line.strokeWidth * 1.8 : line.strokeWidth;
 
-        ctx.beginPath();
-        line.path.forEach((node, idx) => {
-          const pt = getPixelCoords(node.xPct, node.yPct, w, h);
-          if (idx === 0) {
-            ctx.moveTo(pt.x, pt.y);
-          } else {
-            ctx.lineTo(pt.x, pt.y);
-          }
-        });
-        ctx.strokeStyle = line.color;
-        ctx.globalAlpha = isHovered ? 0.9 : 0.18;
-        ctx.lineWidth = isHovered ? line.strokeWidth * 1.8 : line.strokeWidth;
+        const tracePath = (ox = 0, oy = 0) => {
+          ctx.beginPath();
+          line.path.forEach((node, idx) => {
+            const pt = getPixelCoords(node.xPct, node.yPct, w, h);
+            if (idx === 0) ctx.moveTo(pt.x + ox, pt.y + oy);
+            else ctx.lineTo(pt.x + ox, pt.y + oy);
+          });
+        };
+
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
+
+        // Style 1: Crisp Hard Offset Track Shadow (matching Offset Plate #CBD5E1)
+        if (useOffset) {
+          tracePath(4 * dpr, 4 * dpr);
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+
+        tracePath(0, 0);
+        ctx.strokeStyle = routeColor;
+        ctx.globalAlpha = isHovered ? 0.95 : usePrintInks ? 0.55 : useOffset ? 0.82 : 0.18;
+        ctx.lineWidth = lw;
         ctx.stroke();
       });
 
-      // 2. Draw vehicles with glowing trailing light tails
-      lines.forEach(line => {
+      // 2. Draw vehicles
+      lines.forEach((line, lineIdx) => {
         const isHovered = hoveredLineColor === line.color;
+        const routeColor = getRouteColor(line, lineIdx);
 
         line.trains.forEach(train => {
           if (!train.active) return;
+
+          if (usePillTrains) {
+            // Style 3: Crisp Hard-Edged Pill Capsule Vehicle (No Fuzzy Glow)
+            const headPos = getPositionOnPath(line.path, train.progress, w, h);
+            const prevPos = getPositionOnPath(line.path, Math.max(0, train.progress - 0.015), w, h);
+            const angle = Math.atan2(headPos.y - prevPos.y, headPos.x - prevPos.x);
+            const pillW = 24 * dpr;
+            const pillH = 10 * dpr;
+
+            ctx.save();
+            ctx.translate(headPos.x, headPos.y);
+            ctx.rotate(angle);
+            ctx.globalAlpha = 1.0;
+
+            // Offset shadow under pill
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            ctx.roundRect(-pillW / 2 + 3 * dpr, -pillH / 2 + 3 * dpr, pillW, pillH, pillH / 2);
+            ctx.fill();
+
+            // Solid pill body + dark ink outline
+            ctx.fillStyle = routeColor;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, pillH / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+            return;
+          }
 
           const segmentsCount = 32;
           ctx.lineWidth = isHovered ? line.strokeWidth * 1.8 : line.strokeWidth;
@@ -288,36 +398,173 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
 
             const opacityMultiplier = Math.pow(1 - i / segmentsCount, 2);
             ctx.globalAlpha = opacityMultiplier * (isHovered ? 1.0 : 0.9);
-            ctx.strokeStyle = line.color;
+            ctx.strokeStyle = routeColor;
             ctx.stroke();
           }
 
-          // Glowing vehicle head
+          // Glowing vehicle head / labelled vehicle badge
           const headPos = getPositionOnPath(line.path, train.progress, w, h);
+          const lblMode = labelModeRef.current;
+          const shortCode = line.name.includes('Capital')
+            ? 'CL'
+            : line.name.includes('Metro')
+            ? 'ML'
+            : line.name.includes('Valley')
+            ? 'VL'
+            : String(line.id).replace(/^0+/, '') || line.id;
+
           ctx.globalAlpha = 1.0;
-          ctx.beginPath();
-          ctx.arc(headPos.x, headPos.y, (isHovered ? line.strokeWidth * 1.8 : line.strokeWidth) * 0.8, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowBlur = isHovered ? 25 : 15;
-          ctx.shadowColor = line.color;
-          ctx.fill();
-          ctx.shadowBlur = 0;
+
+          if (lblMode === 'medallion' || (lblMode === 'hover-expand' && !isHovered)) {
+            // Style 1: Numbered White Medallion with Ink Ring & Offset Shadow
+            const r = (isHovered ? 13 : 11.5) * dpr;
+            ctx.beginPath();
+            ctx.arc(headPos.x + 2.5 * dpr, headPos.y + 2.5 * dpr, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#94A3B8';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(headPos.x, headPos.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2 * dpr;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = `800 ${10 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(shortCode, headPos.x, headPos.y + 0.5 * dpr);
+          } else if (lblMode === 'hover-expand' && isHovered) {
+            // Style 4 (Hovered): Expanded Full Route Name Pill
+            const text = `${shortCode} · ${line.name}`;
+            ctx.font = `700 ${11 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+            const tw = ctx.measureText(text).width + 16 * dpr;
+            const th = 22 * dpr;
+            const bx = headPos.x - tw / 2;
+            const by = headPos.y - th / 2;
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            ctx.roundRect(bx + 3 * dpr, by + 3 * dpr, tw, th, 6 * dpr);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, th, 6 * dpr);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0F172A';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, headPos.x, headPos.y + 0.5 * dpr);
+          } else if (lblMode === 'pill') {
+            // Style 2: ETS Route-Sign Pill (Coloured fill + white bold text)
+            const pw = 28 * dpr;
+            const ph = 18 * dpr;
+            const bx = headPos.x - pw / 2;
+            const by = headPos.y - ph / 2;
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            ctx.roundRect(bx + 2.5 * dpr, by + 2.5 * dpr, pw, ph, 5 * dpr);
+            ctx.fill();
+
+            ctx.fillStyle = routeColor;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 1.8 * dpr;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, pw, ph, 5 * dpr);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `800 ${10 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(shortCode, headPos.x, headPos.y + 0.5 * dpr);
+          } else if (lblMode === 'callout') {
+            // Style 3: Glowing White Dot + Floating Offset-Plate Callout Tag Above-Right
+            ctx.beginPath();
+            ctx.arc(headPos.x, headPos.y, (isHovered ? line.strokeWidth * 1.5 : line.strokeWidth) * 0.75, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.fill();
+            ctx.stroke();
+
+            const tw = 24 * dpr;
+            const th = 16 * dpr;
+            const tx = headPos.x + 10 * dpr;
+            const ty = headPos.y - 22 * dpr;
+
+            ctx.fillStyle = '#CBD5E1';
+            ctx.beginPath();
+            ctx.roundRect(tx + 2 * dpr, ty + 2 * dpr, tw, th, 4 * dpr);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.beginPath();
+            ctx.roundRect(tx, ty, tw, th, 4 * dpr);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = `800 ${9.5 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(shortCode, tx + tw / 2, ty + th / 2 + 0.5 * dpr);
+          } else {
+            ctx.beginPath();
+            ctx.arc(headPos.x, headPos.y, (isHovered ? line.strokeWidth * 1.8 : line.strokeWidth) * 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = isHovered ? 25 : 15;
+            ctx.shadowColor = routeColor;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
         });
       });
 
-      // 3. Draw route stations
-      if (showStations) {
-        lines.forEach(line => {
+      // 3. Draw route stations (either showStations or Style 2 Inked Station Rings)
+      if (showStations || useInkedStations) {
+        lines.forEach((line, lineIdx) => {
           const isHovered = hoveredLineColor === line.color;
+          const routeColor = getRouteColor(line, lineIdx);
 
           line.stations.forEach(station => {
             const pt = getPixelCoords(station.xPct, station.yPct, w, h);
             ctx.globalAlpha = 1.0;
 
+            if (useInkedStations) {
+              const r = (isHovered ? 9 : 6.5) * dpr;
+              // Tiny hard offset shadow
+              ctx.beginPath();
+              ctx.arc(pt.x + 2.5 * dpr, pt.y + 2.5 * dpr, r, 0, Math.PI * 2);
+              ctx.fillStyle = '#94A3B8';
+              ctx.fill();
+
+              // Inked white ring (fills with route colour when a train is near)
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+              ctx.fillStyle = station.glow > 0.25 ? routeColor : '#FFFFFF';
+              ctx.strokeStyle = '#1E293B';
+              ctx.lineWidth = 2.2 * dpr;
+              ctx.fill();
+              ctx.stroke();
+              return;
+            }
+
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, isHovered ? 10 : 7, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = line.color;
+            ctx.strokeStyle = routeColor;
             ctx.lineWidth = isHovered ? 4.5 : 3.5;
             ctx.fill();
             ctx.stroke();
@@ -329,7 +576,7 @@ export const RouteWaterfall: React.FC<RouteWaterfallProps> = ({
               ctx.strokeStyle = '#ffffff';
               ctx.lineWidth = 2;
               ctx.shadowBlur = isHovered ? 15 : 10;
-              ctx.shadowColor = line.color;
+              ctx.shadowColor = routeColor;
               ctx.stroke();
               ctx.shadowBlur = 0;
             }

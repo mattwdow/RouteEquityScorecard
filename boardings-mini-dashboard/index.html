@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekday Bus Productivity and Route Equity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="riso-grain" aria-hidden="true"></div>
+  <div id="hoverTooltip" class="hover-tooltip" hidden></div>
+
+  <div class="page-shell">
+    <!-- Clean Single-Row Masthead -->
+    <header class="masthead">
+      <h1>Weekday Bus Productivity and Route Equity</h1>
+    </header>
+
+    <!-- Main Workspace: Left Pillar Weights Rail + Right Analytics Stage -->
+    <div class="workspace-grid">
+      <!-- Pillar Weights & CIMD Criteria Rail -->
+      <aside class="weights-rail" aria-label="Pillar weights and CIMD criteria">
+        <div class="weights-header">
+          <span class="weights-title">Pillar Weights</span>
+          <button type="button" id="resetWeightsBtn" class="reset-btn">Reset</button>
+        </div>
+
+        <!-- Pillar 1: Vulnerability -->
+        <div class="pillar-block">
+          <div class="pillar-top">
+            <label class="pillar-check">
+              <input type="checkbox" id="chk-vuln" checked />
+              <span>Vulnerability</span>
+            </label>
+            <span class="pillar-pct" id="pct-vuln">25%</span>
+          </div>
+          <div class="pillar-desc">Demographics of Dissemination Area</div>
+          <input type="range" id="rng-vuln" min="0" max="100" step="1" value="25" class="pillar-slider" />
+
+          <!-- CIMD Sub-Dimensions -->
+          <div class="cimd-box">
+            <div class="cimd-head">
+              <span id="cimdCountLabel">CIMD Criteria (4/4)</span>
+              <span id="cimdShareLabel" class="cimd-share">25% each</span>
+            </div>
+            <div class="cimd-grid">
+              <label class="cimd-chip"><input type="checkbox" data-cimd="econ" checked /><span>Economic</span></label>
+              <label class="cimd-chip"><input type="checkbox" data-cimd="res" checked /><span>Residential</span></label>
+              <label class="cimd-chip"><input type="checkbox" data-cimd="eth" checked /><span>Ethnocultural</span></label>
+              <label class="cimd-chip"><input type="checkbox" data-cimd="sit" checked /><span>Situational</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pillar 2: Off-Peak Service -->
+        <div class="pillar-block">
+          <div class="pillar-top">
+            <label class="pillar-check">
+              <input type="checkbox" id="chk-offpeak" checked />
+              <span>Off-Peak Service</span>
+            </label>
+            <span class="pillar-pct" id="pct-offpeak">25%</span>
+          </div>
+          <div class="pillar-desc">Off-peak service reliability</div>
+          <input type="range" id="rng-offpeak" min="0" max="100" step="1" value="25" class="pillar-slider" />
+        </div>
+
+        <!-- Pillar 3: Monopoly -->
+        <div class="pillar-block">
+          <div class="pillar-top">
+            <label class="pillar-check">
+              <input type="checkbox" id="chk-monopoly" checked />
+              <span>Monopoly</span>
+            </label>
+            <span class="pillar-pct" id="pct-monopoly">25%</span>
+          </div>
+          <div class="pillar-desc">Sole-provider transit corridors</div>
+          <input type="range" id="rng-monopoly" min="0" max="100" step="1" value="25" class="pillar-slider" />
+        </div>
+
+        <!-- Pillar 4: Opportunity -->
+        <div class="pillar-block">
+          <div class="pillar-top">
+            <label class="pillar-check">
+              <input type="checkbox" id="chk-opp" checked />
+              <span>Opportunity</span>
+            </label>
+            <span class="pillar-pct" id="pct-opp">25%</span>
+          </div>
+          <div class="pillar-desc">The value of destinations</div>
+          <input type="range" id="rng-opp" min="0" max="100" step="1" value="25" class="pillar-slider" />
+        </div>
+
+        <div class="weights-total" id="weightsTotal">Total: 100% ✓</div>
+      </aside>
+
+      <!-- Right Analytics Stage -->
+      <div class="analytics-stage">
+        <!-- Single-Row Controls Strip -->
+        <section class="controls-bar" aria-label="Dashboard filters">
+          <div class="control-group">
+            <span class="control-label">Lens</span>
+            <div class="segmented" role="group" aria-label="Equity Lens">
+              <button type="button" class="seg-btn active" data-lens="grade">Grade A and B</button>
+              <button type="button" class="seg-btn" data-lens="stability">Stability (Bedrock Essential)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Period</span>
+            <div class="segmented" role="group" aria-label="Time Period">
+              <button type="button" class="seg-btn active" data-period="all_day">All-Day</button>
+              <button type="button" class="seg-btn" data-period="peak">Peak</button>
+              <button type="button" class="seg-btn" data-period="off_peak">Off-Peak</button>
+            </div>
+          </div>
+
+          <select id="statusFilter" class="select-input" aria-label="Policy status filter">
+            <option value="ALL">All Statuses</option>
+            <option value="Protected by Equity Variance">Protected by Equity Variance</option>
+            <option value="Underperforming (Lower Equity)">Underperforming (Lower Equity)</option>
+            <option value="Meeting Standard">Meeting Standard</option>
+            <option value="Crowding-Governed (<=15 min)">Crowding-Governed (&lt;=15 min)</option>
+            <option value="Unclassified">Unclassified</option>
+          </select>
+
+          <input type="search" id="routeSearch" class="search-input" placeholder="Search route or corridor..." />
+        </section>
+
+        <!-- Pinned Route Strip (hidden until a route is clicked) -->
+        <section class="ticket-strip" id="ticketStrip" hidden></section>
+
+        <!-- Dual Scatter Plot Stage -->
+        <section class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2 id="scatter1Title">Equity Score vs. All-Day Bd/Hr</h2>
+                <p class="chart-subtitle" id="scatter1Sub">Size = weekday riders. Hatched band = 15 to 25 Bd/Hr variance zone.</p>
+              </div>
+              <span class="chart-count" id="shownCount">116 routes</span>
+            </div>
+            <div class="svg-wrap" id="scatter1Container"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-header">
+              <div>
+                <h2>Peak Bd/Hr vs. Off-Peak Bd/Hr</h2>
+                <p class="chart-subtitle">Dashed line = 1:1 all-day demand parity.</p>
+              </div>
+            </div>
+            <div class="svg-wrap" id="scatter2Container"></div>
+          </article>
+        </section>
+
+        <!-- Compact Dual-Channel Legend -->
+        <section class="legend-strip" id="legendStrip" aria-label="Chart legend"></section>
+      </div>
+    </div>
+
+    <!-- Full-Width Sortable Route Ledger (Zero Horizontal Scroll) -->
+    <section class="ledger-card">
+      <div class="ledger-header">
+        <h2>Route Performance Ledger</h2>
+      </div>
+      <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th data-sort="route_id">Rt</th>
+              <th data-sort="name">Corridor</th>
+              <th data-sort="grade">Grade</th>
+              <th data-sort="stability_class">Stability</th>
+              <th data-sort="peak_headway_min">Headway</th>
+              <th class="num" data-sort="weekday_bd_per_hr">All-Day</th>
+              <th class="num" data-sort="peak_bd_per_hr">Peak</th>
+              <th class="num" data-sort="off_peak_bd_per_hr">Off-Peak</th>
+              <th class="num" data-sort="weekday_boardings">Riders</th>
+              <th data-sort="policy_status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

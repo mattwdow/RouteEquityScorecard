@@ -4,6 +4,7 @@ import {
   BusStopRecord 
 } from '@/components/widgets/BusStopDirectory';
 import { GlobalNavMenu } from '@/components/widgets/GlobalNavMenu';
+import { AppHeader } from '@/components/widgets/AppHeader';
 import { 
   BusStopGradeLegend, 
   BusStopGrade, 
@@ -269,26 +270,19 @@ export const BusStopAnalysis: React.FC<BusStopAnalysisProps> = ({ onNavigate, in
         onSelectStop={(id) => setSelectedStopId(id)}
       />
 
-      {/* Header Bar matching main dashboard exact layout */}
-      <header className="relative z-40 h-14 bg-white border-b border-emerald-100 px-5 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-4">
-          <h1 className="text-sm font-black tracking-tight text-emerald-900 uppercase">
-            ETS ROUTE EQUITY SCORECARD
-          </h1>
-
-          {/* Menu Button matching Bus Stop emerald palette */}
-          <button
-            onClick={() => setIsNavMenuOpen(!isNavMenuOpen)}
-            className="px-3 py-1.5 text-[10px] font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 rounded-md border border-emerald-200 transition-all uppercase tracking-wider shadow-xs flex items-center gap-1.5"
-          >
-            <Menu className="w-3.5 h-3.5" />
-            <span>MENU</span>
-            <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isNavMenuOpen ? 'rotate-180' : ''}`} />
-          </button>
-        </div>
+      {/* Standardized Header Bar */}
+      <div className="relative z-40 h-14 bg-white border-b border-emerald-100 flex items-center justify-between shadow-xs">
+        <AppHeader
+          track="bus-stop"
+          title="ETS Bus Stop Equity Dashboard"
+          isMenuOpen={isNavMenuOpen}
+          onToggleMenu={() => setIsNavMenuOpen(!isNavMenuOpen)}
+          onGoHome={() => onNavigate?.('landing')}
+          className="border-b-0 bg-transparent h-14"
+        />
 
         {/* 4 CIMD Dimension Toggles with Auto-Equal Weighting */}
-        <div className="flex items-center gap-1.5 bg-emerald-50/40 border border-emerald-200/70 rounded-xl p-1 shadow-2xs">
+        <div className="mr-5 shrink-0 flex items-center gap-1.5 bg-emerald-50/40 border border-emerald-200/70 rounded-xl p-1 shadow-2xs">
           <span className="text-[10px] font-black text-emerald-800/70 uppercase tracking-wider px-2">
             CIMD Criteria ({currentDimWeightPct}% each):
           </span>
@@ -341,7 +335,7 @@ export const BusStopAnalysis: React.FC<BusStopAnalysisProps> = ({ onNavigate, in
             <Box className="w-4 h-4" /> 3D
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Main Content Area */}
       <div className="relative flex-1 flex overflow-hidden">

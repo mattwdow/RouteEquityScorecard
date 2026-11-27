@@ -45,19 +45,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onTellMeHow, onJumpIn,
       </div>
 
       {/* Route Waterfall Animated Background */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <RouteWaterfall opacity={0.42} />
+      <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+        <RouteWaterfall
+          opacity={0.58}
+          trackStyle="print-inks"
+          vehicleLabelMode="hover-expand"
+          speedMultiplier={0.5}
+        />
       </div>
 
-      {/* Frosted Porcelain Wayfinding Card */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto bg-white/85 backdrop-blur-md border border-[#E2E8F0] rounded-xl shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300">
-        <div className="w-full px-7 py-10 sm:px-12 sm:py-14 md:px-16 md:py-16 flex flex-col items-center justify-center text-center">
-          <div className="flex flex-col items-center w-full gap-8">
+      {/* Offset Architectural Plate Wayfinding Card */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-md border-2 border-slate-800 rounded-lg shadow-[10px_10px_0px_#CBD5E1] transition-all duration-300">
+        <div className="w-full px-8 py-12 sm:px-16 sm:py-16 md:px-20 md:py-20 flex flex-col items-center justify-center text-center">
+          <div className="flex flex-col items-center w-full gap-10">
             <header className="flex flex-col gap-2 w-full justify-center">
               <h1
-                className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.08] text-center w-full pb-1 select-none"
+                className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.06] text-center w-full pb-1 select-none"
                 style={{
-                  color: 'rgba(15, 23, 42, 0.76)',
+                  color: 'rgba(15, 23, 42, 0.78)',
                   textShadow:
                     '0 2px 0 rgba(255, 255, 255, 0.96), 0 -1px 2px rgba(15, 23, 42, 0.28)',
                 }}
@@ -69,22 +74,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onTellMeHow, onJumpIn,
             </header>
 
             {/* Two-Column Themed Action Area */}
-            <div className="w-full max-w-3xl mt-1">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7 items-start">
+            <div className="w-full max-w-4xl mt-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
                 {/* Column 1: Route Equity (Deep Navy #1E3A8A) */}
                 <div className="flex flex-col items-center w-full">
                   <button
                     onClick={() => handleGo('dashboard')}
-                    className="w-full py-4 px-6 rounded-xl bg-[#1E3A8A] hover:bg-[#172e6e] text-white font-bold text-base sm:text-lg shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#1E3A8A]/25 active:scale-[0.99] text-center"
+                    className="w-full py-5 px-8 rounded-xl bg-[#1E3A8A] hover:bg-[#172e6e] text-white font-bold text-lg sm:text-xl shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#1E3A8A]/25 active:scale-[0.99] text-center"
                   >
                     Route Equity Dashboard
                   </button>
                   <button
                     onClick={() => handleGo('scrollytelling')}
-                    className="mt-3 text-sm font-semibold text-[#1E3A8A] hover:text-[#172e6e] hover:underline underline-offset-4 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/30 rounded-md py-1 px-2 inline-flex items-center gap-1.5 group"
+                    className="mt-3.5 text-sm sm:text-base font-semibold text-[#1E3A8A] hover:text-[#172e6e] hover:underline underline-offset-4 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/30 rounded-md py-1 px-2 inline-flex items-center gap-1.5 group"
                   >
                     <span>Explain the Route Equity Scorecard</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </button>
                 </div>
 
@@ -92,16 +97,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onTellMeHow, onJumpIn,
                 <div className="flex flex-col items-center w-full">
                   <button
                     onClick={() => handleGo('bus-stop-analysis')}
-                    className="w-full py-4 px-6 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-base sm:text-lg shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#047857]/25 active:scale-[0.99] text-center"
+                    className="w-full py-5 px-8 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-lg sm:text-xl shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#047857]/25 active:scale-[0.99] text-center"
                   >
                     Bus Stop Equity Dashboard
                   </button>
                   <button
                     onClick={() => handleGo('bus-stop-scrollytelling')}
-                    className="mt-3 text-sm font-semibold text-[#047857] hover:text-[#065f46] hover:underline underline-offset-4 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#047857]/30 rounded-md py-1 px-2 inline-flex items-center gap-1.5 group"
+                    className="mt-3.5 text-sm sm:text-base font-semibold text-[#047857] hover:text-[#065f46] hover:underline underline-offset-4 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#047857]/30 rounded-md py-1 px-2 inline-flex items-center gap-1.5 group"
                   >
                     <span>Explain the Bus Stop Equity Dashboard</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </button>
                 </div>
               </div>

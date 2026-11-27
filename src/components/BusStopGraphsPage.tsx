@@ -31,6 +31,7 @@ import {
 import { BusStopRecord } from '@/components/widgets/BusStopDirectory';
 import { BusStopGrade, GRADE_CONFIG } from '@/components/widgets/BusStopGradeLegend';
 import { GlobalNavMenu, PageView } from '@/components/widgets/GlobalNavMenu';
+import { AppHeader } from '@/components/widgets/AppHeader';
 import { checkIsRegional } from '@/utils/regional';
 import { useRouteStore } from '@/store/routeStore';
 
@@ -382,29 +383,28 @@ export const BusStopGraphsPage: React.FC<BusStopGraphsPageProps> = ({
         activeItemIndex={7}
       />
 
-      <header className="bg-white border-b border-slate-200 px-6 py-3 shadow-xs z-10 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => onNavigate?.('bus-stop-analysis')}
-            className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
-            title="Return to Map"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Map View</span>
-          </button>
-          <div className="h-6 w-px bg-slate-200" />
-          <div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight uppercase flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-[#1e3a8a]" /> ETS Bus Stop & Route Analytics Matrix
-            </h1>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              Analytics matrix combining stop-level catchments with corridor-level service operations
-            </p>
-          </div>
-        </div>
+      <div className="h-14 bg-white border-b border-slate-200 shadow-xs z-10 flex items-center justify-between flex-shrink-0">
+        <AppHeader
+          track="bus-stop"
+          title="ETS Bus Stop Graphs and Figures"
+          isMenuOpen={isNavMenuOpen}
+          onToggleMenu={() => setIsNavMenuOpen(!isNavMenuOpen)}
+          onGoHome={() => onNavigate?.('landing')}
+          className="border-b-0 bg-transparent h-14"
+          rightSlot={
+            <button
+              onClick={() => onNavigate?.('bus-stop-analysis')}
+              className="px-3 py-1.5 hover:bg-slate-100 rounded-lg text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+              title="Return to Map"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Map View</span>
+            </button>
+          }
+        />
 
         {/* CIMD Criteria Weight Controls */}
-        <div className="hidden lg:flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1 shadow-2xs">
+        <div className="hidden lg:flex mr-5 shrink-0 items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1 shadow-2xs">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider px-2">
             Active Criteria ({(100 / (activeDimensions.length || 4)).toFixed(0)}% each):
           </span>
@@ -450,7 +450,7 @@ export const BusStopGraphsPage: React.FC<BusStopGraphsPageProps> = ({
             <Menu className="w-5 h-5" />
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Main Stacked Layout */}
       <main className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar bg-white">

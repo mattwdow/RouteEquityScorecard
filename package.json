@@ -11,17 +11,19 @@
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.28.0",
+    "@types/three": "^0.187.0",
     "framer-motion": "^11.0.0",
+    "gsap": "^3.12.5",
     "lucide-react": "^0.344.0",
     "mapbox-gl": "^3.1.2",
     "next": "14.1.0",
+    "plotly.js": "^2.26.0",
     "react": "^18",
     "react-dom": "^18",
-    "recharts": "^2.12.2",
-    "zustand": "^4.5.1",
     "react-plotly.js": "^2.6.0",
-    "plotly.js": "^2.26.0",
-    "gsap": "^3.12.5"
+    "recharts": "^2.12.2",
+    "three": "^0.187.0",
+    "zustand": "^4.5.1"
   },
   "devDependencies": {
     "@types/mapbox-gl": "^3.1.0",

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { GlobalNavMenu, PageView } from '@/components/widgets/GlobalNavMenu';
+import { AppHeader } from '@/components/widgets/AppHeader';
 import { useRouteStore } from '@/store/routeStore';
 import { RoutePoint } from '@/components/charts/EquityQuadrant';
 import { mapStabilityClass } from '@/utils/stability';
@@ -142,20 +143,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ routes, onViewDirectory, onNav
         activeItemIndex={2}
       />
 
-      {/* Header */}
-      <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
-        <div>
-          <h1 className="text-sm font-black tracking-tight text-slate-900 uppercase">ETS Route Equity Scorecard</h1>
-        </div>
-        <button
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="px-3 py-1.5 text-[10px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition-all uppercase tracking-wider shadow-sm flex items-center gap-1.5"
-        >
-          <MenuIcon className="w-3.5 h-3.5" />
-          <span>Menu</span>
-          <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} />
-        </button>
-      </div>
+      {/* Standardized Header */}
+      <AppHeader
+        track="route"
+        title="ETS Route Equity Scorecard"
+        isMenuOpen={isMenuOpen}
+        onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
+        onGoHome={() => onNavigate?.('landing')}
+        compact
+      />
 
 
 

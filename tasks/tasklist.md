@@ -133,3 +133,5 @@
 
 
 
+
+- [x] Export Bus Shelter Opportunity Workbook & QGIS layers for Daniel Morin (scripts/export_shelter_opportunity_workbook.py -> docs/ETS_Stop_Opportunity_for_Shelter_Prioritization.xlsx)
